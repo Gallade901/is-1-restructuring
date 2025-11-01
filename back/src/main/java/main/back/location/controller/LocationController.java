@@ -2,7 +2,9 @@ package main.back.location.controller;
 
 import jakarta.annotation.PreDestroy;
 import jakarta.ejb.Singleton;
+import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.persistence.*;
+import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
@@ -18,7 +20,8 @@ import main.back.user.model.User;
 import java.util.ArrayList;
 import java.util.List;
 
-@Singleton
+//@Singleton
+@ApplicationScoped
 @Path("/location")
 public class LocationController {
     private final EntityManagerFactory emf = Persistence.createEntityManagerFactory("myDb");
@@ -88,17 +91,28 @@ public class LocationController {
 
     @DELETE
     @Path("/{id}")
-    public Response deleteLocation(@PathParam("id") Integer id) {
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response deleteLocation(@PathParam("id") Integer id, @Valid LocationDtoRequestEdit locationDto) {
         try {
             transaction.begin();
-
             Location location = em.find(Location.class, id);
             if (location != null) {
                 // Проверяем, есть ли связанные Person
                 if (!location.getPeople().isEmpty()) {
-                    return Response.status(Response.Status.BAD_REQUEST)
-                            .entity("Нельзя удалить location, так как с ним связаны persons")
-                            .build();
+
+                    Integer idForRep = locationDto.getId();
+                    // Создаем и выполняем UPDATE запрос
+                    String updateQuery = "UPDATE person SET location_id = :idForRep WHERE location_id = :id";
+                    Query query = em.createNativeQuery(updateQuery);
+                    query.setParameter("idForRep", idForRep);
+                    query.setParameter("id", id);
+                    int updatedRows = query.executeUpdate();
+                    em.remove(location);
+                    transaction.commit();
+                    personWebSocket.onMessage("");
+                    locationWebSocket.onMessage("");
+                    return Response.ok("Обновлено " + updatedRows + " строк").build();
                 }
                 em.remove(location);
             }

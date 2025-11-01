@@ -32,6 +32,6 @@ public class CORSFilter implements ContainerResponseFilter {
     private boolean isAllowedOrigin(String origin) {
         if (origin == null) return false;
         return origin.equals("https://se.ifmo.ru") ||
-                origin.startsWith("https://se.ifmo.ru");
+                origin.startsWith("http://localhost");
     }
 }

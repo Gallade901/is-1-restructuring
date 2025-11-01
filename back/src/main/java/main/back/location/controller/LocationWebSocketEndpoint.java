@@ -5,6 +5,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.websocket.*;
 import jakarta.websocket.server.ServerEndpoint;
 import jakarta.ws.rs.core.Response;
+import main.back.location.model.Location;
 
 import java.io.IOException;
 import java.util.HashSet;

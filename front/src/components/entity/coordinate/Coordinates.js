@@ -18,6 +18,7 @@ const Coordinates = () => {
     const wsRef = useRef(null);
     const [xFilter, setXFilter] = useState("");
     const [yFilter, setYFilter] = useState("");
+    const [replacementCoordinate, setReplacementCoordinate] = useState("")
     const reconnectTimeoutRef = useRef(null);
 
     useEffect(() => {
@@ -82,6 +83,12 @@ const Coordinates = () => {
         };
     }, [reconnectAttempts]);
 
+    useEffect(() => {
+        if (coordinatesData && coordinatesData.length > 0 && replacementCoordinate === "") {
+            handleCoordinateChange(coordinatesData[0].id);
+        }
+    }, [coordinatesData]);
+
     const navigate = useNavigate();
 
     const handleEdit = (id, owner) => {
@@ -98,12 +105,26 @@ const Coordinates = () => {
                     headers: {
                         'Content-Type': 'application/json',
                     },
+                    body: JSON.stringify(replacementCoordinate),
                     credentials: "include",
                 });
             } catch (error) {
                 console.error('Ошибка при удалении:', error);
             }
         }
+    };
+
+    const handleCoordinateChange = (e) => {
+        let selectedCoordinateId;
+        if (typeof e === 'object' && e.target) {
+            // Вызов из select элемента
+            selectedCoordinateId = e.target.value;
+        } else {
+            // Вызов из useEffect с прямым ID
+            selectedCoordinateId = e;
+        }
+        const selectedCoordinate = coordinatesData.find(coordinate => coordinate.id === parseInt(selectedCoordinateId));
+        setReplacementCoordinate(selectedCoordinate)
     };
 
     const filteredData = useMemo(() => {
@@ -152,12 +173,13 @@ const Coordinates = () => {
                 <button
                     onClick={() => handleDelete(row.original.id, row.original.owner)}
                     className="delete-button"
+                    disabled={replacementCoordinate.id === row.original.id}
                 >
                     Удалить
                 </button>
             )
         }
-    ], []);
+    ], [replacementCoordinate]);
 
     const table = useReactTable({
         data: filteredData,
@@ -190,6 +212,16 @@ const Coordinates = () => {
                     value={yFilter}
                     onChange={(e) => setYFilter(e.target.value)}
                 />
+                <div>
+                    Координаты по умолчанию для замены
+                    <select onChange={handleCoordinateChange}>
+                        {coordinatesData?.map((coordinate) => (
+                            <option key={coordinate.id} value={coordinate.id}>
+                                id-координаты-{coordinate.id}
+                            </option>
+                        ))}
+                    </select>
+                </div>
             </div>
             <div className="persons-table-wr">
                 <table className="persons-table">

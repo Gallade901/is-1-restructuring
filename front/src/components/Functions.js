@@ -24,7 +24,7 @@ const Functions = () => {
             });
             setResult(`Средний рост: ${data.toFixed(2)}`);
         } catch (error) {
-            setMessage(`Ошибка: ${error.response?.data || error.message}`);
+            setMessage(`Проверьте наличие людей`);
         }
     };
 
@@ -35,7 +35,11 @@ const Functions = () => {
             const { data } = await axios.get(`${process.env.REACT_APP_BASE_URL}/person-functions/count-by-nationality`, {
                 withCredentials: true
             });
-            setNationalityData(data);
+            if (data.length === 0) {
+                setMessage("Проверьте наличие людей")
+            } else {
+                setNationalityData(data)
+            }
         } catch (error) {
             setMessage(`Ошибка: ${error.response?.data || error.message}`);
         }
@@ -109,7 +113,7 @@ const Functions = () => {
                             onChange={(e) => setHeight(e.target.value)}
                             min="1"
                         />
-                        <button type="submit">Количество людей с ростом больше</button>
+                        <button type="submit" disabled={!height.trim()}>Количество людей с ростом больше</button>
                     </form>
                 </div>
 
@@ -121,7 +125,6 @@ const Functions = () => {
                             value={hairColor}
                             onChange={(e) => setHairColor(e.target.value)}
                         >
-                            <option value="">Выберите цвет</option>
                             <option value="GREEN">Зеленый</option>
                             <option value="YELLOW">Желтый</option>
                             <option value="ORANGE">Оранжевый</option>
@@ -139,7 +142,6 @@ const Functions = () => {
                             value={hairColor}
                             onChange={(e) => setHairColor(e.target.value)}
                         >
-                            <option value="">Выберите цвет</option>
                             <option value="GREEN">Зеленый</option>
                             <option value="YELLOW">Желтый</option>
                             <option value="ORANGE">Оранжевый</option>

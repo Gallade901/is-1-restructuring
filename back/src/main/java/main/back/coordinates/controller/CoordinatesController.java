@@ -2,6 +2,7 @@ package main.back.coordinates.controller;
 
 import jakarta.annotation.PreDestroy;
 import jakarta.ejb.Singleton;
+import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.persistence.*;
 import jakarta.validation.Valid;
 import jakarta.ws.rs.*;
@@ -20,7 +21,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 
-@Singleton
+//@Singleton
+@ApplicationScoped
 @Path("/coordinates")
 public class CoordinatesController {
     private final EntityManagerFactory emf = Persistence.createEntityManagerFactory("myDb");
@@ -81,14 +83,29 @@ public class CoordinatesController {
             return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity("Ошибка при получении координат").build();
         }
     }
+
     @DELETE
     @Path("/{id}")
-    public Response deleteCoordinates(@PathParam("id") Integer id) {
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response deleteCoordinates(@PathParam("id") Integer id, @Valid CoordinateDtoRequestEdit coordinatesDto) {
         try {
             transaction.begin();
-
             Coordinates coordinate = em.find(Coordinates.class, id);
             if (coordinate != null) {
+                if (!coordinate.getPeople().isEmpty()) {
+                    Integer idForRep = coordinatesDto.getId();
+                    String updateQuery = "UPDATE person SET coordinates_id = :idForRep WHERE coordinates_id = :id";
+                    Query query = em.createNativeQuery(updateQuery);
+                    query.setParameter("idForRep", idForRep);
+                    query.setParameter("id", id);
+                    int updatedRows = query.executeUpdate();
+                    em.remove(coordinate);
+                    transaction.commit();
+                    coordinateWebSocket.onMessage("");
+                    personWebSocketEndpoint.onMessage("");
+                    return Response.ok("Обновлено " + updatedRows + " строк").build();
+                }
                 em.remove(coordinate);
             }
             transaction.commit();

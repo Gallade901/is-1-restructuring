@@ -19,6 +19,7 @@ const Locations = () => {
     const [xFilter, setXFilter] = useState("");
     const [yFilter, setYFilter] = useState("");
     const [zFilter, setZFilter] = useState("");
+    const [replacementLocation, setReplacementLocation] = useState("")
     const reconnectTimeoutRef = useRef(null);
 
     useEffect(() => {
@@ -83,6 +84,12 @@ const Locations = () => {
         };
     }, [reconnectAttempts]);
 
+    useEffect(() => {
+        if (locationsData && locationsData.length > 0 && replacementLocation === "") {
+            handleLocationChange(locationsData[0].id);
+        }
+    }, [locationsData]);
+
     const navigate = useNavigate();
 
     const handleEdit = (id, owner) => {
@@ -99,12 +106,26 @@ const Locations = () => {
                     headers: {
                         'Content-Type': 'application/json',
                     },
+                    body: JSON.stringify(replacementLocation),
                     credentials: "include",
                 });
             } catch (error) {
                 console.error('Ошибка при удалении:', error);
             }
         }
+    };
+
+    const handleLocationChange = (e) => {
+        let selectedLocationId;
+        if (typeof e === 'object' && e.target) {
+            // Вызов из select элемента
+            selectedLocationId = e.target.value;
+        } else {
+            // Вызов из useEffect с прямым ID
+            selectedLocationId = e;
+        }
+        const selectedLocation = locationsData.find(location => location.id === parseInt(selectedLocationId));
+        setReplacementLocation(selectedLocation)
     };
 
     const filteredData = useMemo(() => {
@@ -158,12 +179,13 @@ const Locations = () => {
                 <button
                     onClick={() => handleDelete(row.original.id, row.original.owner)}
                     className="delete-button"
+                    disabled={replacementLocation.id === row.original.id}
                 >
                     Удалить
                 </button>
             )
         }
-    ], []);
+    ], [replacementLocation]);
 
     const table = useReactTable({
         data: filteredData,
@@ -202,6 +224,16 @@ const Locations = () => {
                     value={zFilter}
                     onChange={(e) => setZFilter(e.target.value)}
                 />
+                <div>
+                    Локация по умолчанию для замены
+                    <select onChange={handleLocationChange}>
+                        {locationsData?.map((location) => (
+                            <option key={location.id} value={location.id}>
+                                id-локации-{location.id}
+                            </option>
+                        ))}
+                    </select>
+                </div>
             </div>
             <div className="persons-table-wr">
                 <table className="persons-table">

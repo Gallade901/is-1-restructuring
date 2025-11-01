@@ -2,6 +2,7 @@ package main.back.person.controller;
 
 import jakarta.annotation.PreDestroy;
 import jakarta.ejb.Singleton;
+import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.persistence.*;
 import jakarta.validation.Valid;
 import jakarta.ws.rs.*;
@@ -18,7 +19,8 @@ import main.back.user.model.User;
 import java.util.ArrayList;
 import java.util.List;
 
-@Singleton
+//@Singleton
+@ApplicationScoped
 @Path("/person")
 public class PersonController {
     private final EntityManagerFactory emf = Persistence.createEntityManagerFactory("myDb");

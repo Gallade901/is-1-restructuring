@@ -35,7 +35,7 @@ public class Coordinates {
     @Min(-791)
     private Double y;
 
-    @OneToMany(mappedBy = "coordinates", orphanRemoval = true)
+    @OneToMany(mappedBy = "coordinates")
     private List<Person> people;
 
     @NotNull

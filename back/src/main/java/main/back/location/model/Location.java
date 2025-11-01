@@ -35,7 +35,7 @@ public class Location {
 
     private int z;
 
-    @OneToMany(mappedBy = "location", orphanRemoval = true)
+    @OneToMany(mappedBy = "location")
     private List<Person> people;
 
     @NotNull

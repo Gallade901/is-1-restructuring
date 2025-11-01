@@ -3,6 +3,7 @@ package main.back.utils;
 import jakarta.annotation.PostConstruct;
 import jakarta.ejb.Singleton;
 import jakarta.ejb.Startup;
+import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.transaction.Transactional;
@@ -10,7 +11,7 @@ import jakarta.transaction.Transactional;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-@Singleton
+//@Singleton
 @Startup
 public class DatabaseInitializer {
 

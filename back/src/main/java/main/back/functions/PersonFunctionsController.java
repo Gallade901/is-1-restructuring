@@ -1,6 +1,7 @@
 package main.back.functions;
 
 import jakarta.ejb.Stateless;
+import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.ws.rs.*;
@@ -14,7 +15,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-@Stateless
+//@Stateless
+@ApplicationScoped
 @Path("/person-functions")
 public class PersonFunctionsController {
 

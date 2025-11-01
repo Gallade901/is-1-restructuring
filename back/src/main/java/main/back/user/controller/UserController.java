@@ -5,6 +5,7 @@ import jakarta.ejb.Schedule;
 import jakarta.ejb.Singleton;
 import jakarta.ejb.TransactionManagement;
 import jakarta.ejb.TransactionManagementType;
+import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.persistence.*;
 import jakarta.transaction.Transactional;
 import jakarta.ws.rs.*;
@@ -23,7 +24,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-@Singleton
+//@Singleton
+@ApplicationScoped
 @Path("/user")
 @TransactionManagement(TransactionManagementType.CONTAINER) // Указываем, что транзакциями управляет контейнер
 public class UserController {
