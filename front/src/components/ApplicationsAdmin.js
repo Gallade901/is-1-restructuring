@@ -9,7 +9,7 @@ const ApplicationsAdmin = () => {
     const [applications, setApplications] = useState([]);
     const fetchApplications = async () => {
         try {
-            const response = await axios.get(process.env.REACT_APP_BASE_URL + '/matches', {
+            const response = await axios.get(process.env.REACT_APP_BASE_URL + '/user/applications', {
                 headers: {
                     'Content-Type': 'application/json',
                 }
